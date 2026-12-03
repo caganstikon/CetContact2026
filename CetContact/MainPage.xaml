@@ -6,13 +6,50 @@
              xmlns:vm="clr-namespace:CetContact.ViewModels"
              x:DataType="vm:ContactViewModel">
 
-    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="16">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="16" RowSpacing="12">
+
+        <!-- Arama: isim, telefon ve email'de arar -->
+        <SearchBar Grid.Row="0"
+                   Placeholder="Search name, phone or email"
+                   Text="{Binding SearchText}" />
 
         <!-- Form -->
-        <VerticalStackLayout Grid.Row="0" Spacing="8">
+        <VerticalStackLayout Grid.Row="1" Spacing="8">
             <Entry Placeholder="Name" Text="{Binding Name}" />
-            <Entry Placeholder="Phone" Keyboard="Telephone" Text="{Binding Phone}" />
-            <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
+
+            <!-- yeni numara yazılıp Ekle'ye basılır -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Entry Grid.Column="0"
+                       Placeholder="Phone (digits only)"
+                       Keyboard="Numeric"
+                       MaxLength="15"
+                       Text="{Binding Phone}" />
+                <Button Grid.Column="1"
+                        Text="+ Ekle"
+                        Command="{Binding AddTelefonCommand}" />
+            </Grid>
+
+            <!-- kişinin numaraları -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Telefonlar}" Spacing="4">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:TelefonNo">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label Grid.Column="0"
+                                   Text="{Binding Numara}"
+                                   VerticalOptions="Center" />
+                            <Button Grid.Column="1"
+                                    Text="Sil"
+                                    Padding="10,0"
+                                    HeightRequest="32"
+                                    BackgroundColor="IndianRed"
+                                    Command="{Binding RemoveTelefonCommand, Source={RelativeSource AncestorType={x:Type vm:ContactViewModel}}, x:DataType=vm:ContactViewModel}"
+                                    CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Entry Placeholder="Email (user@domain.com)" Keyboard="Email" Text="{Binding Email}" />
 
             <HorizontalStackLayout Spacing="8">
                 <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
@@ -21,20 +58,20 @@
             </HorizontalStackLayout>
         </VerticalStackLayout>
 
-        <!-- List -->
-        <CollectionView Grid.Row="1"
+        <!-- Kişi listesi -->
+        <CollectionView Grid.Row="2"
                         ItemsSource="{Binding Contacts}"
                         SelectionMode="Single"
                         SelectedItem="{Binding SelectedContact}">
             <CollectionView.EmptyView>
-                <Label Text="No contacts yet." HorizontalOptions="Center" />
+                <Label Text="No contacts found." HorizontalOptions="Center" />
             </CollectionView.EmptyView>
 
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:PhoneContact">
                     <VerticalStackLayout Padding="8">
                         <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-                        <Label Text="{Binding PhoneNumber}" />
+                        <Label Text="{Binding TelefonlarText}" />
                         <Label Text="{Binding Email}" TextColor="Gray" />
                     </VerticalStackLayout>
                 </DataTemplate>
